@@ -127,11 +127,12 @@ const BookingModal = ({ car, isOpen, onClose, bookingDraft, setBookingDraft }) =
           />
 
           <motion.div
+            data-lenis-prevent
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-zinc-200 dark:border-white/10 bg-surface-light dark:bg-surface-dark shadow-2xl"
+            className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border border-zinc-200 dark:border-white/10 bg-surface-light dark:bg-surface-dark shadow-2xl"
           >
             <div className="sticky top-0 z-10 flex items-start justify-between border-b border-zinc-200 dark:border-white/10 bg-surface-light/95 dark:bg-surface-dark/95 px-6 py-5 backdrop-blur-md">
               <div>

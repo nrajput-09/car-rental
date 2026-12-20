@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import Lenis from "lenis";
 
@@ -42,6 +42,7 @@ const App = () => {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isSavedOpen, setIsSavedOpen] = useState(false);
   const [activeNum, setActiveNum] = useState("01");
+  const lenisRef = useRef(null);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -71,6 +72,7 @@ const App = () => {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     let rafId;
     const raf = (time) => {
@@ -82,8 +84,25 @@ const App = () => {
     return () => {
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  // Lock background page scroll & pause Lenis while any modal/drawer is open
+  useEffect(() => {
+    const locked = isBookingOpen || isSavedOpen;
+    if (locked) {
+      document.body.style.overflow = "hidden";
+      lenisRef.current?.stop();
+    } else {
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    }
+    return () => {
+      document.body.style.overflow = "";
+      lenisRef.current?.start();
+    };
+  }, [isBookingOpen, isSavedOpen]);
 
   // Deterministic scroll-spy for exact 01 -> 02 -> 03 -> 04 -> 05 numbering
   useEffect(() => {

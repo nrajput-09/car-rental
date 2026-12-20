@@ -109,7 +109,10 @@ const SavedDrawer = ({ isOpen, onClose, onSelectCar }) => {
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-5">
+            <div
+              data-lenis-prevent
+              className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-5"
+            >
               {tab === "bookings" ? (
                 bookings.length === 0 ? (
                   <p className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
