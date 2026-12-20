@@ -20,7 +20,7 @@ const EditorialProcess = () => {
             className="lg:col-span-5"
           >
             <p className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-zinc-500 dark:text-white/60">
-              <span className="font-semibold text-amber-700 dark:text-primary">03</span>
+              <span className="font-semibold text-amber-700 dark:text-primary">04</span>
               <span className="h-px w-8 bg-zinc-400/50 dark:bg-white/25" />
               Process
             </p>

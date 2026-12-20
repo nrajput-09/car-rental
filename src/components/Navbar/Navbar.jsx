@@ -5,6 +5,7 @@ import Logo from "../Logo/Logo";
 
 export const Navlinks = [
   { id: "home", name: "Home", link: "#home" },
+  { id: "fleet", name: "Fleet", link: "#fleet" },
   { id: "process", name: "Process", link: "#process" },
   { id: "cities", name: "Cities", link: "#cities" },
 ];

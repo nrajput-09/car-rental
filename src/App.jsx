@@ -4,6 +4,7 @@ import Lenis from "lenis";
 
 import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
+import EditorialFleet from "./components/EditorialFleet/EditorialFleet";
 import EditorialProcess from "./components/EditorialProcess/EditorialProcess";
 import EditorialCities from "./components/EditorialCities/EditorialCities";
 import Footer from "./components/Footer/Footer";
@@ -24,9 +25,11 @@ const getInitialDraft = () => {
 };
 
 const RAIL_SECTIONS = [
-  { id: "home", label: "01" },
-  { id: "process", label: "03" },
-  { id: "cities", label: "04" },
+  { id: "home", num: "01", href: "#home" },
+  { id: "ready", num: "02", href: "#home" },
+  { id: "fleet", num: "03", href: "#fleet" },
+  { id: "process", num: "04", href: "#process" },
+  { id: "cities", num: "05", href: "#cities" },
 ];
 
 const App = () => {
@@ -38,7 +41,7 @@ const App = () => {
   const [selectedCar, setSelectedCar] = useState(null);
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isSavedOpen, setIsSavedOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [activeNum, setActiveNum] = useState("01");
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -82,37 +85,44 @@ const App = () => {
     };
   }, []);
 
+  // Deterministic scroll-spy for exact 01 -> 02 -> 03 -> 04 -> 05 numbering
   useEffect(() => {
-    const targets = RAIL_SECTIONS.map((s) =>
-      document.getElementById(s.id)
-    ).filter(Boolean);
-    if (targets.length === 0) return;
+    const updateActive = () => {
+      const y = window.scrollY;
+      const mid = window.innerHeight * 0.42;
 
-    const onScrollTop = () => {
-      if (window.scrollY < 160) setActiveSection("home");
+      const citiesEl = document.getElementById("cities");
+      const processEl = document.getElementById("process");
+      const fleetEl = document.getElementById("fleet");
+      const homeEl = document.getElementById("home");
+
+      if (citiesEl && citiesEl.getBoundingClientRect().top <= mid) {
+        setActiveNum("05");
+        return;
+      }
+      if (processEl && processEl.getBoundingClientRect().top <= mid) {
+        setActiveNum("04");
+        return;
+      }
+      if (fleetEl && fleetEl.getBoundingClientRect().top <= mid) {
+        setActiveNum("03");
+        return;
+      }
+      if (homeEl) {
+        const range = Math.max(1, homeEl.offsetHeight - window.innerHeight);
+        const progress = Math.max(0, Math.min(1, -homeEl.getBoundingClientRect().top / range));
+        setActiveNum(progress >= 0.36 ? "02" : "01");
+        return;
+      }
+      setActiveNum(y < 100 ? "01" : "02");
     };
-    window.addEventListener("scroll", onScrollTop, { passive: true });
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (window.scrollY < 160) {
-          setActiveSection("home");
-          return;
-        }
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
-
-    targets.forEach((el) => obs.observe(el));
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive);
     return () => {
-      window.removeEventListener("scroll", onScrollTop);
-      obs.disconnect();
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
     };
   }, []);
 
@@ -124,6 +134,18 @@ const App = () => {
   const openCarBooking = (car) => {
     setSelectedCar(car);
     setIsBookingOpen(true);
+  };
+
+  const handleRailClick = (e, item) => {
+    if (item.id === "ready") {
+      e.preventDefault();
+      const homeEl = document.getElementById("home");
+      if (homeEl) {
+        const targetY =
+          Math.max(0, homeEl.offsetHeight - window.innerHeight) * 0.78;
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
+    }
   };
 
   return (
@@ -142,24 +164,25 @@ const App = () => {
           onOpenSaved={() => setIsSavedOpen(true)}
         />
 
-        {/* Verdant-style right numbered rail */}
+        {/* Exact sequential right rail: 01 -> 02 -> 03 -> 04 -> 05 */}
         <ol
           aria-label="Section index"
           className="fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 gap-2.5 text-xs tabular-nums tracking-wider lg:grid"
         >
           {RAIL_SECTIONS.map((item) => {
-            const active = activeSection === item.id;
+            const active = activeNum === item.num;
             return (
               <li key={item.id} className="w-14">
                 <a
-                  href={`#${item.id}`}
+                  href={item.href}
+                  onClick={(e) => handleRailClick(e, item)}
                   className={`flex items-center justify-end gap-2 transition-colors ${
                     active
-                      ? "text-zinc-950 dark:text-white font-semibold"
+                      ? "font-semibold text-zinc-950 dark:text-white"
                       : "text-zinc-400 hover:text-zinc-800 dark:text-white/35 dark:hover:text-white"
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span>{item.num}</span>
                   <span
                     className={`h-[1.5px] bg-current transition-all duration-300 ${
                       active ? "w-6 bg-primary" : "w-3"
@@ -173,6 +196,7 @@ const App = () => {
 
         <main>
           <Hero onBookClick={openGeneralBooking} />
+          <EditorialFleet onSelectCar={openCarBooking} />
           <EditorialProcess />
           <EditorialCities onBookClick={openGeneralBooking} />
         </main>
