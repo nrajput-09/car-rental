@@ -4,7 +4,6 @@ import Lenis from "lenis";
 
 import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
-import EditorialFleet from "./components/EditorialFleet/EditorialFleet";
 import EditorialProcess from "./components/EditorialProcess/EditorialProcess";
 import EditorialCities from "./components/EditorialCities/EditorialCities";
 import Footer from "./components/Footer/Footer";
@@ -26,9 +25,8 @@ const getInitialDraft = () => {
 
 const RAIL_SECTIONS = [
   { id: "home", label: "01" },
-  { id: "fleet", label: "03" },
-  { id: "process", label: "04" },
-  { id: "cities", label: "05" },
+  { id: "process", label: "03" },
+  { id: "cities", label: "04" },
 ];
 
 const App = () => {
@@ -90,8 +88,17 @@ const App = () => {
     ).filter(Boolean);
     if (targets.length === 0) return;
 
+    const onScrollTop = () => {
+      if (window.scrollY < 160) setActiveSection("home");
+    };
+    window.addEventListener("scroll", onScrollTop, { passive: true });
+
     const obs = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY < 160) {
+          setActiveSection("home");
+          return;
+        }
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -103,7 +110,10 @@ const App = () => {
     );
 
     targets.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+    return () => {
+      window.removeEventListener("scroll", onScrollTop);
+      obs.disconnect();
+    };
   }, []);
 
   const openGeneralBooking = () => {
@@ -163,7 +173,6 @@ const App = () => {
 
         <main>
           <Hero onBookClick={openGeneralBooking} />
-          <EditorialFleet onSelectCar={openCarBooking} />
           <EditorialProcess />
           <EditorialCities onBookClick={openGeneralBooking} />
         </main>

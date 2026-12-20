@@ -4,7 +4,6 @@ import Logo from "../Logo/Logo";
 
 const EXPLORE_LINKS = [
   { title: "Home", link: "#home" },
-  { title: "Fleet", link: "#fleet" },
   { title: "Process", link: "#process" },
   { title: "Cities", link: "#cities" },
 ];

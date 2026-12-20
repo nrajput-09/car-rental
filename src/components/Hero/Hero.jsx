@@ -234,13 +234,12 @@ const Hero = ({ onBookClick }) => {
               <span className="scroll-cue" aria-hidden="true" />
             </div>
 
-            <button
-              type="button"
-              onClick={onBookClick}
-              className="button-primary shrink-0 px-6 py-2.5 text-xs"
+            <a
+              href="#process"
+              className="button-outline shrink-0 px-6 py-2.5 text-xs"
             >
-              Reserve a car
-            </button>
+              How it works
+            </a>
           </div>
         </div>
 

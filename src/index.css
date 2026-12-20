@@ -175,15 +175,15 @@ html:not(.dark) .v-word span:nth-child(5) {
 
 @keyframes scroll-wheel {
   0% {
-    opacity: 0;
+    opacity: 0.35;
     transform: translateY(0);
   }
-  20% {
+  25% {
     opacity: 1;
   }
   80%,
   100% {
-    opacity: 0;
+    opacity: 0.25;
     transform: translateY(15px);
   }
 }
