@@ -167,6 +167,15 @@ const App = () => {
     }
   };
 
+  const activeNavId =
+    activeNum === "03"
+      ? "fleet"
+      : activeNum === "04"
+      ? "process"
+      : activeNum === "05"
+      ? "cities"
+      : "home";
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[var(--ink)] text-[var(--bone)]">
@@ -179,6 +188,7 @@ const App = () => {
         <Navbar
           theme={theme}
           setTheme={setTheme}
+          activeId={activeNavId}
           onBookClick={openGeneralBooking}
           onOpenSaved={() => setIsSavedOpen(true)}
         />

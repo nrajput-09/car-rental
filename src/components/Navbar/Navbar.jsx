@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { ArrowUp, Bookmark, Menu, Moon, Sun, X } from "lucide-react";
 import ResponsiveMenu from "./ResponsiveMenu";
 import Logo from "../Logo/Logo";
@@ -10,42 +11,15 @@ export const Navlinks = [
   { id: "cities", name: "Cities", link: "#cities" },
 ];
 
-const Navbar = ({ theme, setTheme, onBookClick, onOpenSaved }) => {
+const Navbar = ({ theme, setTheme, activeId = "home", onBookClick, onOpenSaved }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState("home");
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 24);
-      if (y < 160) setActiveId("home");
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = Navlinks.map((item) =>
-      document.getElementById(item.id)
-    ).filter(Boolean);
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: "-35% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
   }, []);
 
   const toggleTheme = () => {
@@ -61,32 +35,41 @@ const Navbar = ({ theme, setTheme, onBookClick, onOpenSaved }) => {
       }`}
     >
       <div className="mx-auto flex h-[72px] w-full max-w-[1680px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-14">
-        <a
-          href="#home"
-          onClick={() => setActiveId("home")}
-          aria-label="car rental home"
-          className="shrink-0"
-        >
+        <a href="#home" aria-label="car rental home" className="shrink-0">
           <Logo />
         </a>
 
-        {/* Clean minimal centered links (Verdant style) */}
-        <nav aria-label="Main navigation" className="hidden md:block">
-          <ul className="flex items-center gap-8 lg:gap-11">
+        {/* iPhone Instagram-style frosted sliding capsule navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden rounded-full border border-zinc-300/70 dark:border-white/10 bg-zinc-200/70 dark:bg-white/10 p-1 backdrop-blur-xl md:block"
+        >
+          <ul className="flex items-center gap-0.5">
             {Navlinks.map((item) => {
               const isActive = activeId === item.id;
               return (
                 <li key={item.id}>
                   <a
                     href={item.link}
-                    onClick={() => setActiveId(item.id)}
-                    className={`border-b-[1.5px] py-1.5 text-[14.5px] font-medium whitespace-nowrap transition-colors ${
+                    aria-current={isActive ? "page" : undefined}
+                    className={`relative block rounded-full px-4 py-1.5 text-[13.5px] font-semibold whitespace-nowrap transition-colors duration-200 ${
                       isActive
-                        ? "border-zinc-900 text-zinc-950 dark:border-white dark:text-white"
-                        : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-white/65 dark:hover:text-white"
+                        ? "text-zinc-950 dark:text-obsidian"
+                        : "text-zinc-600 hover:text-zinc-950 dark:text-white/75 dark:hover:text-white"
                     }`}
                   >
-                    {item.name}
+                    {isActive && (
+                      <motion.span
+                        layoutId="igNavPill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 520,
+                          damping: 36,
+                        }}
+                        className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-white"
+                      />
+                    )}
+                    <span className="relative z-10">{item.name}</span>
                   </a>
                 </li>
               );
@@ -94,7 +77,7 @@ const Navbar = ({ theme, setTheme, onBookClick, onOpenSaved }) => {
           </ul>
         </nav>
 
-        {/* Right actions — crisp white pill CTA like Verdant */}
+        {/* Right actions */}
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
